@@ -1,9 +1,20 @@
 import { neon } from "@neondatabase/serverless";
 
-type SqlClient = ReturnType<typeof neon>;
-let client: SqlClient | null = null;
+type NeonClient = ReturnType<typeof neon>;
 
-function getClient(): SqlClient {
+interface SqlClient {
+  (
+    strings: TemplateStringsArray,
+    ...values: unknown[]
+  ): Promise<Record<string, any>[]>;
+  transaction(
+    factory: (tx: SqlClient) => unknown[],
+  ): Promise<any[]>;
+}
+
+let client: NeonClient | null = null;
+
+function getClient(): NeonClient {
   if (!client) {
     const url = process.env.DATABASE_URL;
     if (!url) {
@@ -16,15 +27,12 @@ function getClient(): SqlClient {
   return client;
 }
 
-/**
- * عميل Neon كسول: لا يفتح الاتصال قبل أول استعلام.
- * تُترك نتيجة الاستعلام مرنة لأن Neon يملك عدة overloads حسب إعداد fullResults.
- */
-export const sql: any = new Proxy(function () {} as unknown as SqlClient, {
+/** عميل Neon كسول مع نوع موحّد لنتائج الصفوف والمعاملات. */
+export const sql = new Proxy(function () {} as unknown as SqlClient, {
   apply(_target, _thisArg, args) {
     return (getClient() as (...values: unknown[]) => unknown)(...args);
   },
   get(_target, prop) {
     return (getClient() as unknown as Record<PropertyKey, unknown>)[prop];
   },
-});
+}) as SqlClient;
