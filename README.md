@@ -11,6 +11,8 @@
 - كوبونات بنسبة مئوية أو مبلغ ثابت.
 - لوحة إدارة للطلبات والشحن والكوبونات والمنتجات.
 - استرداد تلقائي للرصيد عند إلغاء الطلب المدفوع من المحفظة.
+- جاهز للنشر على Vercel باستخدام React Router Preset.
+- تعمل مسارات `/api/*` عبر Hono داخل تطبيق React Router نفسه على Vercel.
 
 ## التشغيل المحلي
 
@@ -25,13 +27,20 @@ npm run dev
 الخادم: `http://localhost:3000/api/health`  
 لوحة الإدارة: `http://localhost:5173/admin/login`
 
-## الإنتاج
+## متغيرات البيئة المطلوبة
+
+- `DATABASE_URL`
+- `ADMIN_PASSWORD`
+- `ADMIN_SESSION_SECRET`
+
+## البناء
 
 ```bash
 npm install
+npm run typecheck
 npm run build
-npm start
 ```
 
-اضبط المتغيرات `DATABASE_URL` و`ADMIN_PASSWORD` و`ADMIN_SESSION_SECRET` قبل التشغيل.
-راجع `DEPLOY_GITHUB_AR.md` للنشر من GitHub.
+## النشر على Vercel
+
+اربط المستودع بمشروع Vercel، ثم أضف متغيرات البيئة الثلاثة السابقة إلى Production وPreview. يستخدم المشروع `@vercel/react-router`، لذلك لا يحتاج إلى خادم Node دائم.
