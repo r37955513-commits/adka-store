@@ -1,15 +1,11 @@
 import { Link } from "react-router";
-import { ShoppingCart, BadgePercent } from "lucide-react";
+import { BadgePercent, ShoppingCart } from "lucide-react";
 import type { Product } from "~/lib/types";
-import { formatMoney } from "~/lib/types";
+import { formatMoney, formatUsd } from "~/lib/types";
 
-/**
- * بطاقة منتج — تعرض الاسم والوصف والسعر مع شارة العرض
- */
 export function ProductCard({ product }: { product: Product }) {
   const hasDiscount =
-    product.old_price !== null &&
-    Number(product.old_price) > Number(product.price);
+    product.old_price !== null && Number(product.old_price) > Number(product.price);
 
   return (
     <Link
@@ -33,7 +29,7 @@ export function ProductCard({ product }: { product: Product }) {
         </p>
       )}
 
-      <div className="mt-auto flex items-end justify-between pt-3">
+      <div className="mt-auto flex items-end justify-between border-t border-slate-800 pt-3">
         <div>
           {hasDiscount && (
             <div className="flex items-center gap-1 text-xs text-slate-500">
@@ -44,6 +40,11 @@ export function ProductCard({ product }: { product: Product }) {
           <div className="text-lg font-black text-brand-300">
             {formatMoney(product.price)}
           </div>
+          {product.usd_price !== null && (
+            <div className="mt-0.5 text-xs font-bold text-emerald-400" dir="ltr">
+              ≈ {formatUsd(product.usd_price)}
+            </div>
+          )}
         </div>
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600/15 text-brand-400 transition group-hover:bg-brand-600 group-hover:text-white">
           <ShoppingCart className="h-4 w-4" />

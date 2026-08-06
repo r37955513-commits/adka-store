@@ -16,10 +16,15 @@ let client: NeonClient | null = null;
 
 function getClient(): NeonClient {
   if (!client) {
-    const url = process.env.DATABASE_URL;
+    const url =
+      process.env.DATABASE_URL ||
+      process.env.POSTGRES_URL ||
+      process.env.NEON_DATABASE_URL ||
+      process.env.DATABASE_URL_UNPOOLED;
+
     if (!url) {
       throw new Error(
-        "DATABASE_URL غير مضبوط — أنشئ ملف .env من .env.example وأضف رابط قاعدة Neon",
+        "رابط قاعدة البيانات غير موجود. اربط Neon بالمشروع وأضف DATABASE_URL في Vercel.",
       );
     }
     client = neon(url);
@@ -27,7 +32,6 @@ function getClient(): NeonClient {
   return client;
 }
 
-/** عميل Neon كسول مع نوع موحّد لنتائج الصفوف والمعاملات. */
 export const sql = new Proxy(function () {} as unknown as SqlClient, {
   apply(_target, _thisArg, args) {
     return (getClient() as (...values: unknown[]) => unknown)(...args);

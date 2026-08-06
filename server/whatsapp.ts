@@ -1,7 +1,12 @@
 export async function notifyAdminWhatsApp(message: string): Promise<void> {
-  const provider = process.env.WHATSAPP_PROVIDER;
-  const adminPhone = process.env.WHATSAPP_ADMIN_PHONE;
-  if (!provider || !adminPhone) return;
+  const provider = process.env.WHATSAPP_PROVIDER?.toLowerCase();
+  const adminPhone = process.env.WHATSAPP_ADMIN_PHONE || "447441922326";
+
+  if (!provider || provider === "none") {
+    console.log("[whatsapp disabled]", message);
+    return;
+  }
+
   try {
     if (provider === "callmebot") {
       const apiKey = process.env.WHATSAPP_API_KEY;
@@ -12,12 +17,17 @@ export async function notifyAdminWhatsApp(message: string): Promise<void> {
         `&text=${encodeURIComponent(message)}` +
         `&apikey=${encodeURIComponent(apiKey)}`;
       await fetch(url, { signal: AbortSignal.timeout(10_000) });
-    } else if (provider === "meta") {
+      return;
+    }
+
+    if (provider === "meta") {
       const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
       const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
+      const apiVersion = process.env.WHATSAPP_API_VERSION || "v20.0";
       if (!phoneNumberId || !accessToken) return;
+
       await fetch(
-        "https://graph.facebook.com/v20.0/" + phoneNumberId + "/messages",
+        `https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`,
         {
           method: "POST",
           headers: {
@@ -34,7 +44,7 @@ export async function notifyAdminWhatsApp(message: string): Promise<void> {
         },
       );
     }
-  } catch (err) {
-    console.error("[whatsapp] فشل إرسال الإشعار:", err);
+  } catch (error) {
+    console.error("[whatsapp] فشل إرسال الإشعار", error);
   }
 }

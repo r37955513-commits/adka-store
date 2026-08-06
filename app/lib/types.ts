@@ -1,6 +1,4 @@
-/**
- * أنواع البيانات المشتركة بين الواجهة والخادم
- */
+/** أنواع البيانات المشتركة بين الواجهة والخادم */
 
 export type OrderStatus = "pending" | "completed" | "cancelled";
 export type TopupStatus = "pending" | "approved" | "rejected";
@@ -16,9 +14,11 @@ export interface Wallet {
 
 export interface Product {
   id: string;
+  slug?: string | null;
   name: string;
   category: Category;
   price: number;
+  usd_price: number | null;
   old_price: number | null;
   description: string;
   image: string;
@@ -88,10 +88,10 @@ export interface AdminStats {
 }
 
 export const CATEGORY_LABELS: Record<Category, string> = {
-  games: "ألعاب",
-  apps: "تطبيقات واشتراكات",
-  cards: "بطاقات هدايا",
-  social: "سوشيال ميديا",
+  games: "شحن الألعاب",
+  apps: "أرقام دولية وخدمات رقمية",
+  cards: "بطاقات وخدمات مالية",
+  social: "حسابات التواصل الاجتماعي",
 };
 
 export const STATUS_LABELS: Record<OrderStatus, string> = {
@@ -106,13 +106,16 @@ export const TOPUP_STATUS_LABELS: Record<TopupStatus, string> = {
   rejected: "مرفوض",
 };
 
-/** تنسيق المبلغ بالجنيه/العملة */
 export function formatMoney(amount: number | string): string {
-  const n = typeof amount === "string" ? parseFloat(amount) : amount;
-  return `${n.toLocaleString("ar-EG", { maximumFractionDigits: 2 })} ج.س`;
+  const value = typeof amount === "string" ? Number(amount) : amount;
+  return `${value.toLocaleString("en-US", { maximumFractionDigits: 2 })} ج.س`;
 }
 
-/** تنسيق التاريخ */
+export function formatUsd(amount: number | string): string {
+  const value = typeof amount === "string" ? Number(amount) : amount;
+  return `$${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+}
+
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleString("ar-EG", {
     dateStyle: "medium",
