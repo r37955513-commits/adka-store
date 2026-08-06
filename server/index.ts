@@ -20,11 +20,10 @@ app.all("/api/*", (c) => c.json({ error: "المسار غير موجود" }, 404
 
 if (isProd) {
   const { createRequestHandler } = await import("react-router");
-  const build = await import("../build/server/index.js");
-  const handler = createRequestHandler({
-    build,
-    mode: process.env.NODE_ENV,
-  });
+  const serverBuildPath = "../build/server/index.js";
+  const build = await import(serverBuildPath);
+  const handler = createRequestHandler(build as any, process.env.NODE_ENV);
+
   app.use("/assets/*", serveStatic({ root: "./build/client" }));
   app.use("/favicon.ico", serveStatic({ path: "./build/client/favicon.ico" }));
   app.use("*", (c) => handler(c.req.raw));
