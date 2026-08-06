@@ -23,7 +23,11 @@ export default function AdminOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
-  const status = (searchParams.get("status") as OrderStatus) || "all";
+  const rawStatus = searchParams.get("status");
+  const status: OrderStatus | "all" =
+    rawStatus === "pending" || rawStatus === "completed" || rawStatus === "cancelled"
+      ? rawStatus
+      : "all";
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -92,7 +96,6 @@ export default function AdminOrdersPage() {
         </button>
       </div>
 
-      {/* فلاتر الحالة */}
       <div className="mb-5 flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <button
