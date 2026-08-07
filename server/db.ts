@@ -18,13 +18,15 @@ function getClient(): NeonClient {
   if (!client) {
     const url =
       process.env.DATABASE_URL ||
+      process.env.STORAGE_URL ||
       process.env.POSTGRES_URL ||
       process.env.NEON_DATABASE_URL ||
-      process.env.DATABASE_URL_UNPOOLED;
+      process.env.DATABASE_URL_UNPOOLED ||
+      process.env.STORAGE_URL_UNPOOLED;
 
     if (!url) {
       throw new Error(
-        "رابط قاعدة البيانات غير موجود. اربط Neon بالمشروع وأضف DATABASE_URL في Vercel.",
+        "رابط قاعدة البيانات غير موجود. اربط Neon بالمشروع في Vercel ثم أعد النشر.",
       );
     }
     client = neon(url);
